@@ -1,0 +1,162 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2761
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 <!DOCTYPE html>\
+<html lang="en">\
+<head>\
+<meta charset="UTF-8">\
+<title>Risk vs Safe Game</title>\
+<style>\
+body\{font-family:Arial,Helvetica,sans-serif;background:#f4f6fb;margin:0;padding:0;text-align:center\}\
+.container\{max-width:800px;margin:auto;padding:20px\}\
+.card\{background:white;border-radius:12px;padding:20px;margin-top:20px;box-shadow:0 8px 20px rgba(0,0,0,0.1)\}\
+button\{padding:12px 18px;margin:10px;border:none;border-radius:8px;font-size:16px;cursor:pointer\}\
+.safe\{background:#4caf50;color:white\}\
+.risk\{background:#e53935;color:white\}\
+.start\{background:#3f51b5;color:white\}\
+#dice\{font-size:60px;margin:10px\}\
+.leaderboard\{margin-top:20px;text-align:left\}\
+.hidden\{display:none\}\
+</style>\
+</head>\
+<body>\
+<div class="container">\
+<h1>Risk vs Safe Decision Game</h1>\
+<p>Start with 10 points. Play 10 rounds. Choose Safe or Risk.</p>\
+\
+<div class="card" id="setup">\
+<input id="playerName" placeholder="Enter player name">\
+<select id="mode">\
+<option value="single">Single Player</option>\
+<option value="multi">Multiple Players</option>\
+</select>\
+<br>\
+<button class="start" onclick="startGame()">Start Game</button>\
+</div>\
+\
+<div class="card hidden" id="game">\
+<h2 id="playerDisplay"></h2>\
+<p>Round: <span id="round">1</span>/10</p>\
+<p>Score: <span id="score">10</span></p>\
+<div id="dice">\uc0\u55356 \u57266 </div>\
+<button class="safe" onclick="safeChoice()">Safe (+1)</button>\
+<button class="risk" onclick="riskChoice()">Risk (Roll Dice)</button>\
+<p id="result"></p>\
+</div>\
+\
+<div class="card leaderboard" id="leaderboard">\
+<h2>Leaderboard</h2>\
+<ul id="leaderList"></ul>\
+</div>\
+\
+<div class="card hidden" id="research">\
+<h2>Research Data (Private)</h2>\
+<p>Total Players: <span id="totalPlayers"></span></p>\
+<p>Average Risk Choices: <span id="avgRisk"></span></p>\
+<p>Average Final Score: <span id="avgScore"></span></p>\
+</div>\
+</div>\
+\
+<script>\
+let score=10\
+let round=1\
+let riskCount=0\
+let players=[]\
+let currentPlayer=""\
+\
+function startGame()\{\
+currentPlayer=document.getElementById("playerName").value||"Player"\
+score=10\
+round=1\
+riskCount=0\
+\
+document.getElementById("setup").classList.add("hidden")\
+document.getElementById("game").classList.remove("hidden")\
+\
+document.getElementById("playerDisplay").innerText=currentPlayer\
+updateUI()\
+\}\
+\
+function safeChoice()\{\
+score+=1\
+nextRound("Safe choice: +1 point")\
+\}\
+\
+function riskChoice()\{\
+riskCount++\
+let roll=Math.floor(Math.random()*6)+1\
+let diceFaces=["\uc0\u9856 ","\u9857 ","\u9858 ","\u9859 ","\u9860 ","\u9861 "]\
+document.getElementById("dice").innerText=diceFaces[roll-1]\
+\
+if(roll<=3)\{\
+score-=2\
+nextRound("Rolled "+roll+" \uc0\u8594  Lost 2 points")\
+\}else\{\
+score+=4\
+nextRound("Rolled "+roll+" \uc0\u8594  Gained 4 points")\
+\}\
+\}\
+\
+function nextRound(text)\{\
+document.getElementById("result").innerText=text\
+round++\
+\
+if(round>10)\{\
+endGame()\
+\}else\{\
+updateUI()\
+\}\
+\}\
+\
+function updateUI()\{\
+document.getElementById("round").innerText=round\
+ document.getElementById("score").innerText=score\
+\}\
+\
+function endGame()\{\
+players.push(\{name:currentPlayer,score:score,risk:riskCount\})\
+updateLeaderboard()\
+updateResearch()\
+alert(currentPlayer+" finished with "+score+" points!")\
+\
+document.getElementById("setup").classList.remove("hidden")\
+document.getElementById("game").classList.add("hidden")\
+\}\
+\
+function updateLeaderboard()\{\
+players.sort((a,b)=>b.score-a.score)\
+let list=document.getElementById("leaderList")\
+list.innerHTML=""\
+players.forEach(p=>\{\
+let li=document.createElement("li")\
+li.innerText=p.name+" - "+p.score+" pts"\
+list.appendChild(li)\
+\})\
+\}\
+\
+function updateResearch()\{\
+let total=players.length\
+let riskSum=players.reduce((a,b)=>a+b.risk,0)\
+let scoreSum=players.reduce((a,b)=>a+b.score,0)\
+\
+document.getElementById("totalPlayers").innerText=total\
+\
+document.getElementById("avgRisk").innerText=(riskSum/total).toFixed(2)\
+\
+document.getElementById("avgScore").innerText=(scoreSum/total).toFixed(2)\
+\}\
+\
+// secret key to open research view\
+window.addEventListener("keydown",e=>\{\
+if(e.key==='R')\{\
+document.getElementById("research").classList.toggle("hidden")\
+\}\
+\})\
+</script>\
+</body>\
+</html>\
+}
